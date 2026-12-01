@@ -9,9 +9,20 @@ COPY src ./src
 COPY ontology ./ontology
 COPY frontend ./frontend
 COPY start.sh ./
-RUN useradd -m -u 1000 user && mkdir -p data && chown -R user /app
+RUN useradd -m -u 1000 user && mkdir -p data/raw && chown -R user /app
 USER user
-# Démo préparée à la construction (données SYNTHÉTIQUES, entraînement, graphe de connaissances)
-RUN ADMIN_PASSWORD=mot-de-passe-de-construction python -m fraudkg demo --n 4000
+
+# 1) Téléchargement du VRAI jeu YelpChi (DGL FraudYelp ; secours : copie CARE-GNN sur GitHub)
+RUN python -c "import urllib.request as u; u.urlretrieve('https://data.dgl.ai/dataset/FraudYelp.zip','/tmp/y.zip')" \
+ || python -c "import urllib.request as u; u.urlretrieve('https://raw.githubusercontent.com/YingtongDou/CARE-GNN/master/data/YelpChi.zip','/tmp/y.zip')"
+RUN python -c "import zipfile; zipfile.ZipFile('/tmp/y.zip').extractall('/app/data/raw')" && ls -la /app/data/raw
+
+# 2) Chargement, entraînement (baselines + GNN, explications) et graphe de connaissances
+RUN ADMIN_PASSWORD=mot-de-passe-de-construction python -m fraudkg load-data \
+ && ADMIN_PASSWORD=mot-de-passe-de-construction python -m fraudkg train --epochs 80 \
+ && ADMIN_PASSWORD=mot-de-passe-de-construction python -m fraudkg build-kg --max-reviews 5000
+
+# 3) Le fichier brut (200 Mo) n'est plus nécessaire
+RUN rm -f /app/data/raw/YelpChi.mat /tmp/y.zip
 EXPOSE 7860
 CMD ["sh", "start.sh"]
