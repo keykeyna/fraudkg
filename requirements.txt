@@ -1,0 +1,12 @@
+# Noyau applicatif (API, base de données, ML classique, web sémantique)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+PyJWT>=2.7
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+rdflib>=7.0
+pyshacl>=0.26
+owlrl>=7.1
+httpx>=0.27          # tests de l'API
