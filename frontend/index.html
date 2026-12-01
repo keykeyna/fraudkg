@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet 6 — Détection de faux avis · YelpChi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" class="center">
+  <div class="card login-card">
+    <p class="badge">Projet 6 · YelpChi</p>
+    <h1>Détection de faux avis</h1>
+    <div class="tabs" id="authTabs"><button class="active" data-m="login">Connexion</button><button data-m="register">Créer un compte</button></div>
+    <label>Identifiant<input id="u" autocomplete="username"></label>
+    <label>Mot de passe<input id="p" type="password" autocomplete="current-password"></label>
+    <div id="authErr" class="err" hidden></div>
+    <button class="btn" id="authGo">Se connecter</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header><b>Détection de faux avis · YelpChi</b><nav id="nav"></nav><span id="who"></span><button class="btn ghost" id="logout">Déconnexion</button></header>
+  <main>
+    <section id="v-dashboard" hidden></section>
+    <section id="v-alerts" hidden>
+      <h2>Avis &amp; alertes</h2>
+      <div class="filters">
+        <input id="fSearch" placeholder="Rechercher (id, texte, auteur, produit)">
+        <select id="fStatus"><option value="">Tous statuts</option><option value="confirmed">Frauduleux</option><option value="suspect">Suspect</option><option value="review">En révision</option><option value="pending">En attente</option><option value="ok">Légitime</option></select>
+        <select id="fSource"><option value="">Toutes sources</option><option value="yelpchi">YelpChi</option><option value="synthetic">Synthétique</option><option value="demo">Démo</option><option value="submitted">Soumis</option></select>
+        <select id="fSplit" title="Partition du jeu de données"><option value="">Toutes partitions</option><option value="test">Test (évalué)</option><option value="val">Validation</option><option value="train">Entraînement (en échantillon)</option></select>
+        <input id="fMin" type="number" min="0" max="1" step="0.05" value="0" title="Score minimum">
+        <button class="btn" id="fGo">Filtrer</button>
+        <button class="btn ghost" id="fCsv" title="Exporter les avis filtrés (CSV)">⬇ CSV</button>
+      </div>
+      <div class="tablewrap"><table id="tAlerts"></table></div>
+      <div class="pager"><button class="btn ghost" id="prev">←</button><span id="pageInfo"></span><button class="btn ghost" id="next">→</button></div>
+    </section>
+    <section id="v-graph" hidden>
+      <h2>Graphe — voisinage d'un avis</h2>
+      <div class="filters"><input id="gId" placeholder="Identifiant d'avis (ex. DR3, Y1204)"><button class="btn" id="gGo">Afficher</button></div>
+      <div id="cy"></div>
+      <p class="muted legend">● avis frauduleux · ● suspect · ● légitime · ◆ utilisateur · ■ produit. Arêtes : writtenBy, about et relations GNN (R-U-R, R-T-R, R-S-R).</p>
+    </section>
+    <section id="v-models" hidden></section>
+    <section id="v-sparql" hidden>
+      <h2>Requêtes SPARQL</h2><div id="samples" class="chips"></div>
+      <textarea id="q" rows="9" spellcheck="false"></textarea>
+      <div><button class="btn" id="qGo">▶ Exécuter</button> <span id="qMeta" class="muted"></span></div>
+      <div class="tablewrap"><table id="tSparql"></table></div>
+    </section>
+    <section id="v-onto" hidden></section>
+    <section id="v-submit" hidden>
+      <h2>Déposer un avis</h2>
+      <div class="card narrow">
+        <label>Produit<select id="sProd"></select></label>
+        <label>Étoiles<select id="sStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+        <label>Avis<textarea id="sText" rows="4"></textarea></label>
+        <div id="sErr" class="err" hidden></div>
+        <button class="btn" id="sGo">Soumettre &amp; analyser</button>
+      </div>
+      <div id="sRes"></div>
+    </section>
+    <section id="v-mine" hidden><h2>Mes avis</h2><div class="tablewrap"><table id="tMine"></table></div></section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden><div class="modal-body"><button class="btn ghost close" id="mClose">✕</button><div id="mBody"></div></div></div>
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js" async></script>
+</body>
+</html>

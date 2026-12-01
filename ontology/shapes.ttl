@@ -1,0 +1,35 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ylp: <http://projet6.fr/yelpchi#> .
+
+ylp:ReviewShape a sh:NodeShape ;
+    sh:targetClass ylp:Review ;
+    sh:property [
+        sh:path ylp:writtenBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ylp:User ;
+        sh:message "Un avis doit avoir exactement un auteur (ylp:User)."@fr ] ;
+    sh:property [
+        sh:path ylp:about ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ylp:Product ;
+        sh:message "Un avis doit porter sur exactement un produit (ylp:Product)."@fr ] ;
+    sh:property [
+        sh:path ylp:hasRating ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+        sh:minInclusive 1 ; sh:maxInclusive 5 ;
+        sh:message "La note doit être un entier entre 1 et 5."@fr ] ;
+    sh:property [
+        sh:path ylp:fraudScore ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "Le score de fraude doit être un décimal dans [0,1]."@fr ] ;
+    sh:property [
+        sh:path ylp:groundTruthFraud ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [
+        sh:path ylp:hasMotif ; sh:class ylp:Motif ] .
+
+ylp:UserShape a sh:NodeShape ;
+    sh:targetClass ylp:User ;
+    sh:property [
+        sh:path ylp:reviewCount ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "reviewCount doit être un entier positif ou nul."@fr ] ;
+    sh:property [ sh:path ylp:hasName ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+ylp:ProductShape a sh:NodeShape ;
+    sh:targetClass ylp:Product ;
+    sh:property [ sh:path ylp:hasName ; sh:maxCount 1 ; sh:datatype xsd:string ] .

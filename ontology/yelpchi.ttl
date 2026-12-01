@@ -1,0 +1,67 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix ylp:  <http://projet6.fr/yelpchi#> .
+
+<http://projet6.fr/yelpchi> a owl:Ontology ;
+    rdfs:label "Ontologie YelpChi — faux avis et comportements frauduleux"@fr ;
+    owl:versionInfo "1.0.0" ;
+    dct:description "Modélise avis, utilisateurs, produits, motifs de fraude et relations entre avis."@fr .
+
+# ------------------------------------------------------------------ Classes
+ylp:Entity a owl:Class ; rdfs:label "Entité du domaine"@fr .
+ylp:User a owl:Class ; rdfs:subClassOf ylp:Entity ; rdfs:label "Utilisateur"@fr .
+ylp:Product a owl:Class ; rdfs:subClassOf ylp:Entity ; rdfs:label "Produit (restaurant)"@fr .
+ylp:Review a owl:Class ; rdfs:subClassOf ylp:Entity ; rdfs:label "Avis"@fr .
+ylp:Motif a owl:Class ; rdfs:label "Motif de fraude"@fr .
+ylp:Reason a owl:Class ; rdfs:label "Raison déduite d'une suspicion"@fr .
+ylp:Dataset a owl:Class ; rdfs:label "Jeu de données source"@fr .
+
+# Classes DÉDUITES par les règles d'inférence (voir src/fraudkg/kg/inference.py)
+ylp:FlaggedReview a owl:Class ; rdfs:subClassOf ylp:Review ;
+    rdfs:label "Avis signalé (suspect ou frauduleux)"@fr .
+ylp:SuspiciousUser a owl:Class ; rdfs:subClassOf ylp:User ;
+    rdfs:label "Utilisateur suspect (au moins 2 avis signalés)"@fr .
+ylp:TargetedProduct a owl:Class ; rdfs:subClassOf ylp:Product ;
+    rdfs:label "Produit ciblé (au moins 3 avis signalés par au moins 2 auteurs)"@fr .
+
+ylp:User owl:disjointWith ylp:Product , ylp:Review .
+ylp:Product owl:disjointWith ylp:Review .
+
+ylp:RepeatOffender a ylp:Reason ; rdfs:label "Auteur récidiviste"@fr .
+ylp:ProductTargeting a ylp:Reason ; rdfs:label "Produit visé par plusieurs avis signalés"@fr .
+
+# ------------------------------------------------------- Propriétés d'objet
+ylp:writtenBy a owl:ObjectProperty ; rdfs:domain ylp:Review ; rdfs:range ylp:User ;
+    owl:inverseOf ylp:authored .
+ylp:authored a owl:ObjectProperty ; rdfs:domain ylp:User ; rdfs:range ylp:Review .
+ylp:about a owl:ObjectProperty ; rdfs:domain ylp:Review ; rdfs:range ylp:Product ;
+    owl:inverseOf ylp:receivedReview .
+ylp:receivedReview a owl:ObjectProperty ; rdfs:domain ylp:Product ; rdfs:range ylp:Review .
+ylp:hasMotif a owl:ObjectProperty ; rdfs:domain ylp:Review ; rdfs:range ylp:Motif .
+ylp:suspectedBecause a owl:ObjectProperty ; rdfs:domain ylp:Review ; rdfs:range ylp:Reason .
+ylp:fromDataset a owl:ObjectProperty ; rdfs:domain ylp:Review ; rdfs:range ylp:Dataset .
+
+# Relations entre avis (arêtes du graphe de calcul du GNN)
+ylp:relatedReview a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain ylp:Review ; rdfs:range ylp:Review .
+ylp:sameUser a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:subPropertyOf ylp:relatedReview ; rdfs:label "R-U-R : même utilisateur"@fr .
+ylp:sameProductMonth a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:subPropertyOf ylp:relatedReview ; rdfs:label "R-T-R : même produit, même mois"@fr .
+ylp:sameProductStar a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:subPropertyOf ylp:relatedReview ; rdfs:label "R-S-R : même produit, même note"@fr .
+
+# ------------------------------------------------------ Propriétés de données
+ylp:hasName a owl:DatatypeProperty ; rdfs:range xsd:string .
+ylp:hasRating a owl:DatatypeProperty ; rdfs:domain ylp:Review ; rdfs:range xsd:integer .
+ylp:fraudScore a owl:DatatypeProperty ; rdfs:domain ylp:Review ; rdfs:range xsd:decimal ;
+    rdfs:comment "Score de fraude du modèle (GNN ou règles) ; non calibré en probabilité."@fr .
+ylp:hasStatus a owl:DatatypeProperty ; rdfs:domain ylp:Review ; rdfs:range xsd:string .
+ylp:reviewText a owl:DatatypeProperty ; rdfs:domain ylp:Review ; rdfs:range xsd:string .
+ylp:groundTruthFraud a owl:DatatypeProperty ; rdfs:domain ylp:Review ; rdfs:range xsd:boolean ;
+    rdfs:comment "Étiquette de référence du jeu de données (filtre Yelp), si connue."@fr .
+ylp:reviewCount a owl:DatatypeProperty ; rdfs:domain ylp:User ; rdfs:range xsd:integer .
+ylp:isFraudster a owl:DatatypeProperty ; rdfs:domain ylp:User ; rdfs:range xsd:boolean .
