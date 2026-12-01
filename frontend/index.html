@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projet 6 — Détection de faux avis · YelpChi</title>
+<title>Détection de faux avis · YelpChi</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="login" class="center">
   <div class="card login-card">
-    <p class="badge">Projet 6 · YelpChi</p>
+    <p class="badge">fraudKG YelpChi</p>
     <h1>Détection de faux avis</h1>
     <div class="tabs" id="authTabs"><button class="active" data-m="login">Connexion</button><button data-m="register">Créer un compte</button></div>
     <label>Identifiant<input id="u" autocomplete="username"></label>
@@ -41,7 +41,7 @@
       <h2>Graphe — voisinage d'un avis</h2>
       <div class="filters"><input id="gId" placeholder="Identifiant d'avis (ex. DR3, Y1204)"><button class="btn" id="gGo">Afficher</button></div>
       <div id="cy"></div>
-      <p class="muted legend">● avis frauduleux · ● suspect · ● légitime · ◆ utilisateur · ■ produit. Arêtes : writtenBy, about et relations GNN (R-U-R, R-T-R, R-S-R).</p>
+      <p class="muted legend"><b style="color:#c0392b;font-size:1.2em">●</b> avis frauduleux · <b style="color:#b7791f;font-size:1.2em">●</b> suspect · <b style="color:#1e7e4f;font-size:1.2em">●</b> légitime · <b style="color:#1a56a8;font-size:1.2em">●</b> en révision · <b style="color:#3b82f6;font-size:1.2em">●</b> en attente · <b style="color:#7c2c8e;font-size:1.2em">◆</b> utilisateur · <b style="color:#0f8b8d;font-size:1.2em">■</b> produit · cercle noir épais : avis recherché. Arêtes : writtenBy, about et relations GNN (R-U-R, R-T-R, R-S-R).</p>
     </section>
     <section id="v-models" hidden></section>
     <section id="v-sparql" hidden>
