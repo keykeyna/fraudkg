@@ -12,4 +12,4 @@ db = Database()
 db.execute("UPDATE accounts SET username=?, password_hash=? WHERE role='admin'", (u, hash_password(p)))
 db.execute("DELETE FROM login_attempts")
 PY
-exec python -m fraudkg serve --host 0.0.0.0 --port 7860
+exec python -m fraudkg serve --host 0.0.0.0 --port "${PORT:-7860}"
