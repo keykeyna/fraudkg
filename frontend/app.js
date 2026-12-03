@@ -209,16 +209,29 @@ async function onto() {
 /* ---------- dépôt d'avis ---------- */
 async function submit() {
   const p = await api("/products");
-  $("#sProd").innerHTML = p.map((x) => `<option value="${esc(x.id)}">${esc(x.name)} — ${esc(x.city || "")}</option>`).join("");
+  const grid = $("#sProdGrid");
+  grid.innerHTML = p.map((x) => `<button type="button" class="prod" role="radio" aria-checked="false" data-id="${esc(x.id)}">
+      <img src="${esc(x.photo || "/img/products/default.svg")}" alt="${esc(x.name)}" loading="lazy">
+      <span class="pname">${esc(x.name)}</span><span class="pmeta">${esc([x.category, x.city].filter(Boolean).join(" · "))}</span></button>`).join("");
+  const pick = (btn) => {
+    grid.querySelectorAll(".prod").forEach((b) => { const on = b === btn; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
+    $("#sProd").value = btn.dataset.id;
+  };
+  grid.querySelectorAll(".prod").forEach((b) => {
+    b.onclick = () => pick(b);
+    b.querySelector("img").addEventListener("error", (e) => { e.target.src = "/img/products/default.svg"; }, {once: true});
+  });
+  if (grid.firstElementChild) pick(grid.firstElementChild);
 }
 $("#sGo").onclick = async () => {
   try {
     $("#sErr").hidden = true;
+    if (!$("#sProd").value) throw new Error("Choisissez d'abord un produit.");
     const r = await api("/reviews", {method: "POST", body: JSON.stringify({product_id: $("#sProd").value, stars: +$("#sStars").value, text: $("#sText").value})});
     $("#sRes").innerHTML = `<div class="card narrow" style="margin-top:12px"><h3>Avis ${esc(r.id)} déposé ${tag(r.status)}</h3>
       <p>Score automatique : <b>${pct(r.rules_score)}</b> (recommandation : ${tag(r.auto_status)})</p>
       <p>Motifs détectés : ${r.explanation.motifs.map((m) => esc(m.label)).join(", ") || "aucun"}</p>
-      <p class="muted">Votre avis reste en attente jusqu'à la revue par l'administrateur.</p></div>`;
+      <p class="muted">Votre avis est publié immédiatement ; le modèle l'a classé automatiquement.</p></div>`;
     $("#sText").value = "";
   } catch (e) { $("#sErr").textContent = e.message; $("#sErr").hidden = false; }
 };

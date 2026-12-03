@@ -53,8 +53,10 @@
     <section id="v-onto" hidden></section>
     <section id="v-submit" hidden>
       <h2>Déposer un avis</h2>
-      <div class="card narrow">
-        <label>Produit<select id="sProd"></select></label>
+      <div class="card">
+        <div class="lbl">Produit</div>
+        <div id="sProdGrid" class="prodgrid" role="radiogroup" aria-label="Choisir un produit"></div>
+        <input type="hidden" id="sProd">
         <label>Étoiles<select id="sStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
         <label>Avis<textarea id="sText" rows="4"></textarea></label>
         <div id="sErr" class="err" hidden></div>

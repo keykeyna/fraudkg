@@ -161,7 +161,7 @@ def login(c: LoginCredentials, request: Request):
 # --------------------------------------------------------------------- avis
 @app.get("/api/products")
 def products(_: dict = Depends(current_user)):
-    return db.query("SELECT id, name, category, city FROM products WHERE id IN "
+    return db.query("SELECT id, name, category, city, photo FROM products WHERE id IN "
                     "(SELECT DISTINCT product_id FROM reviews WHERE source IN ('demo','submitted')) "
                     "ORDER BY name")
 
@@ -177,11 +177,12 @@ def submit_review(r: NewReview, user: dict = Depends(current_user)):
     motifs = detect_motifs(r.text, r.stars, ctx)
     score = score_from_motifs(motifs)
     rid = "S" + secrets.token_hex(4)
+    auto = status_from_score(score, len(motifs))
     db.insert_reviews([{
         "id": rid, "source": "submitted", "reviewer_id": reviewer_id, "author_account": user["uid"],
         "product_id": r.product_id, "stars": r.stars, "text": r.text, "rules_score": score,
-        "score": score, "auto_status": status_from_score(score, len(motifs)),
-        "status": "pending", "motifs": motifs}])
+        "score": score, "auto_status": auto,
+        "status": auto, "motifs": motifs}])   # publié tout de suite, sans validation admin
     db.execute("UPDATE reviewers SET n_reviews = n_reviews + 1 WHERE id = ?", (reviewer_id,))
     db.audit(user["sub"], "submit_review", rid, {"score": score, "motifs": motifs})
     return _review_detail(rid)

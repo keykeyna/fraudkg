@@ -60,6 +60,13 @@ class Database:
             con.execute("ALTER TABLE reviews ADD COLUMN split TEXT "
                         "CHECK (split IS NULL OR split IN ('train','val','test'))")
         con.execute("CREATE INDEX IF NOT EXISTS ix_reviews_split ON reviews(split)")
+        pcols = {r[1] for r in con.execute("PRAGMA table_info(products)")}
+        if "photo" not in pcols:                        # base créée avant l'ajout des photos
+            con.execute("ALTER TABLE products ADD COLUMN photo TEXT")
+        con.execute("UPDATE products SET photo = '/img/products/' || substr(id, 2) || '.svg' "
+                    "WHERE photo IS NULL AND id GLOB 'DP[1-6]'")
+        # Les avis encore « pending » prennent le statut calculé par le modèle
+        con.execute("UPDATE reviews SET status = COALESCE(auto_status, 'ok') WHERE status = 'pending'")
         if version < SCHEMA_VERSION:
             con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
@@ -174,7 +181,7 @@ class Database:
         if not r:
             raise KeyError(review_id)
         if status == "pending":      # retour à l'état « non revu »
-            new = "pending" if r["source"] == "submitted" else (r["auto_status"] or "ok")
+            new = r["auto_status"] or "ok"
             self.execute("UPDATE reviews SET admin_status=NULL, status=? WHERE id=?", (new, review_id))
         else:
             self.execute("UPDATE reviews SET admin_status=?, status=? WHERE id=?",
