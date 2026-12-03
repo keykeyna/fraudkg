@@ -63,8 +63,10 @@ class Database:
         pcols = {r[1] for r in con.execute("PRAGMA table_info(products)")}
         if "photo" not in pcols:                        # base créée avant l'ajout des photos
             con.execute("ALTER TABLE products ADD COLUMN photo TEXT")
-        con.execute("UPDATE products SET photo = '/img/products/' || substr(id, 2) || '.svg' "
-                    "WHERE photo IS NULL AND id GLOB 'DP[1-6]'")
+        # Photos réelles (.jpg) : remplit les vides ET remplace les anciennes images .svg
+        con.execute("UPDATE products SET photo = '/img/products/' || substr(id, 2) || '.jpg' "
+                    "WHERE id GLOB 'DP[1-6]' AND (photo IS NULL OR photo = '' "
+                    "OR photo LIKE '/img/products/%.svg')")
         # Les avis encore « pending » prennent le statut calculé par le modèle
         con.execute("UPDATE reviews SET status = COALESCE(auto_status, 'ok') WHERE status = 'pending'")
         if version < SCHEMA_VERSION:

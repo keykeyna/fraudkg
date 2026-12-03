@@ -219,7 +219,11 @@ async function submit() {
   };
   grid.querySelectorAll(".prod").forEach((b) => {
     b.onclick = () => pick(b);
-    b.querySelector("img").addEventListener("error", (e) => { e.target.src = "/img/products/default.svg"; }, {once: true});
+    const img = b.querySelector("img");
+    img.addEventListener("error", function onErr() {           // .jpg absent → ancienne .svg → image par défaut
+      if (/\.jpg$/.test(img.src)) img.src = img.src.replace(/\.jpg$/, ".svg");
+      else { img.removeEventListener("error", onErr); img.src = "/img/products/default.svg"; }
+    });
   });
   if (grid.firstElementChild) pick(grid.firstElementChild);
 }

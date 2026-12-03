@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 
 CREATE TABLE IF NOT EXISTS products (
     id TEXT PRIMARY KEY, name TEXT, category TEXT, city TEXT,
-    photo TEXT                      -- URL de la photo (ex. /img/products/P1.svg ou image du propriétaire)
+    photo TEXT                      -- URL de la photo (ex. /img/products/P1.jpg ou image du propriétaire)
 );
 
 CREATE TABLE IF NOT EXISTS reviewers (

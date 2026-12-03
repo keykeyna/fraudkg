@@ -70,7 +70,7 @@ def ingest_graph(db: Database, g: GraphData) -> int:
 def ingest_demo(db: Database) -> None:
     """Charge les 20 avis textuels de démonstration et les score avec les règles symboliques."""
     db.executemany("INSERT OR REPLACE INTO products(id,name,category,city,photo) VALUES (?,?,?,?,?)",
-                   [(f"D{pid}", n, c, v, f"/img/products/{pid}.svg") for pid, n, c, v in PRODUCTS])
+                   [(f"D{pid}", n, c, v, f"/img/products/{pid}.jpg") for pid, n, c, v in PRODUCTS])
     n_user = Counter(r[2] for r in REVIEWS)
     n_prod = Counter(r[3] for r in REVIEWS)
     db.executemany("INSERT OR REPLACE INTO reviewers(id,name,n_reviews,is_fraudster) VALUES (?,?,?,?)",
