@@ -105,3 +105,10 @@ a{color:var(--pri)}
 .prod .pmeta{padding:0 10px 10px;font-size:.8rem;color:var(--soft)}
 .prod.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft),var(--shadow-lg)}
 .prod.sel .pname::after{content:" ✓";color:var(--ok)}
+
+/* Thumbnails de produit dans la liste des avis (Admin) et le détail */
+.tthumb{display:inline-block;width:38px;height:38px;object-fit:cover;border-radius:8px;background:var(--pri-soft);vertical-align:middle;margin-right:6px;box-shadow:var(--shadow)}
+.pcell{vertical-align:middle;font-size:.92rem}
+.dprod{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px;background:var(--pri-soft);border-radius:12px}
+.dprod .dbig{width:84px;height:84px;object-fit:cover;border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+.dprod b{color:var(--pri-dark)}

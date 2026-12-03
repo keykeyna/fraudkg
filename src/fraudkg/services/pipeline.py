@@ -68,9 +68,17 @@ def ingest_graph(db: Database, g: GraphData) -> int:
 
 
 def ingest_demo(db: Database) -> None:
-    """Charge les 20 avis textuels de démonstration et les score avec les règles symboliques."""
+    """Charge les 20 avis textuels de démonstration et les score avec les règles symboliques.
+
+    Les identifiants produits sont préfixés « DP » (Demo Product) suivi du numéro (DP1..DP6)
+    afin d'être reconnus par le catalogue /api/products et de recevoir automatiquement la
+    photo /img/products/P{N}.jpg lors de la migration de la base. On garde aussi les avis
+    et utilisateurs sous ce même préfixe pour rester cohérent.
+    """
+    # Les identifiants dans PRODUCTS sont déjà « P1 »..« P6 » : on remplace le P par DP.
     db.executemany("INSERT OR REPLACE INTO products(id,name,category,city,photo) VALUES (?,?,?,?,?)",
-                   [(f"D{pid}", n, c, v, f"/img/products/{pid}.jpg") for pid, n, c, v in PRODUCTS])
+                   [(pid.replace("P", "DP", 1), n, c, v, f"/img/products/{pid}.jpg")
+                    for pid, n, c, v in PRODUCTS])
     n_user = Counter(r[2] for r in REVIEWS)
     n_prod = Counter(r[3] for r in REVIEWS)
     db.executemany("INSERT OR REPLACE INTO reviewers(id,name,n_reviews,is_fraudster) VALUES (?,?,?,?)",
@@ -81,7 +89,8 @@ def ingest_demo(db: Database) -> None:
         motifs = detect_motifs(text, stars, ctx)
         score = score_from_motifs(motifs)
         st = status_from_score(score, len(motifs))
-        rows.append({"id": f"D{rid}", "source": "demo", "reviewer_id": f"D{u}", "product_id": f"D{p}",
+        rows.append({"id": f"D{rid}", "source": "demo", "reviewer_id": f"D{u}",
+                     "product_id": p.replace("P", "DP", 1),
                      "stars": stars, "text": text, "label": label, "rules_score": score,
                      "score": score, "auto_status": st, "status": st, "motifs": motifs})
     db.insert_reviews(rows)

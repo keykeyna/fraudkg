@@ -75,9 +75,19 @@ async function dashboard() {
 }
 
 /* ---------- avis & alertes ---------- */
+const PROD_FALLBACK = "/img/products/default.svg";
+// Miniature de produit avec repli automatique : .jpg → .svg → image par défaut.
+function prodThumb(photo, name, cls = "tthumb") {
+  const src = esc(photo || PROD_FALLBACK);
+  return `<img class="${cls}" src="${src}" alt="${esc(name)}" loading="lazy"
+    onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace(/\\.jpg$/,'.svg');}
+             else if(this.src.endsWith('.svg')&&this.src.indexOf('default.svg')<0){this.src='${PROD_FALLBACK}';}">`;
+}
 function reviewRows(items, withBtn = true) {
-  return `<tr><th>Avis</th><th>Auteur</th><th>Produit</th><th>★</th><th>Score</th><th>Statut</th><th>Jeu</th><th>Motifs</th></tr>` + items.map((r) =>
-    `<tr class="click" data-id="${esc(r.id)}"><td>${esc(r.id)}<div class="muted">${esc((r.text || "").slice(0, 60))}</div></td><td>${esc(r.reviewer_name)}</td><td>${esc(r.product_name)}</td><td>${r.stars ?? "—"}</td><td>${pct(r.score)}</td><td>${tag(r.status)}</td><td>${splitTag(r.split)}</td><td>${r.motifs.length}</td></tr>`).join("");
+  return `<tr><th>Avis</th><th>Produit</th><th>Auteur</th><th>★</th><th>Score</th><th>Statut</th><th>Jeu</th><th>Motifs</th></tr>` + items.map((r) =>
+    `<tr class="click" data-id="${esc(r.id)}"><td>${esc(r.id)}<div class="muted">${esc((r.text || "").slice(0, 60))}</div></td>
+     <td>${prodThumb(r.product_photo, r.product_name)}<span class="pcell">${esc(r.product_name)}</span></td>
+     <td>${esc(r.reviewer_name)}</td><td>${r.stars ?? "—"}</td><td>${pct(r.score)}</td><td>${tag(r.status)}</td><td>${splitTag(r.split)}</td><td>${r.motifs.length}</td></tr>`).join("");
 }
 async function alerts() {
   const q = new URLSearchParams({limit: PAGE, offset: page * PAGE, min_score: $("#fMin").value || 0});
@@ -105,8 +115,10 @@ $("#prev").onclick = () => { page--; alerts(); }; $("#next").onclick = () => { p
 
 async function detail(id) {
   const r = await api("/reviews/" + encodeURIComponent(id)); const ex = r.explanation, g = ex.models.gnn;
+  const prodImg = r.product_photo ? prodThumb(r.product_photo, r.product_name, "dbig") : "";
   $("#mBody").innerHTML = `<h3>Avis ${esc(r.id)} ${tag(r.status)}</h3>
    ${r.text ? `<p class="muted"><i>« ${esc(r.text)} »</i></p>` : '<p class="muted">Texte non disponible dans YelpChi.mat (caractéristiques numériques seulement).</p>'}
+   ${prodImg ? `<div class="dprod">${prodImg}<div><b>${esc(r.product_name)}</b><div class="muted">${esc([r.product_category, r.product_city].filter(Boolean).join(" · "))}</div></div></div>` : ""}
    <table><tr><td>Auteur / produit</td><td>${esc(r.reviewer_name)} · ${esc(r.product_name)}</td></tr>
    <tr><td>Scores</td><td>règles ${pct(ex.scores.rules)} · GNN ${pct(ex.scores.gnn)} · référence ${pct(ex.scores.baseline)}</td></tr>
    <tr><td>Partition</td><td>${splitTag(r.split)}</td></tr>
@@ -208,10 +220,27 @@ async function onto() {
 
 /* ---------- dépôt d'avis ---------- */
 async function submit() {
-  const p = await api("/products");
   const grid = $("#sProdGrid");
   $("#sProd").value = "";
-  if (!p.length) { grid.innerHTML = '<p class="muted">Aucun produit disponible pour le moment. Contactez l\'administrateur.</p>'; return; }
+  grid.innerHTML = '<p class="muted">Chargement des produits…</p>';
+  let p;
+  try {
+    p = await api("/products");
+  } catch (e) {
+    grid.innerHTML = '<p class="err">Impossible de charger les produits. '
+      + '<button type="button" class="btn ghost" id="sRetry">Réessayer</button></p>';
+    const b = $("#sRetry"); if (b) b.onclick = submit;
+    return;
+  }
+  if (!Array.isArray(p) || p.length === 0) {
+    // Base vide (conteneur redémarré sans données démo) : on prévient l'utilisateur au lieu
+    // de laisser un formulaire muet qui renvoie « Produit inconnu. » à la soumission.
+    grid.innerHTML = '<p class="warn">Aucun produit n\'est disponible pour le moment. '
+      + 'Réessayez dans quelques secondes, le temps que les données de démonstration se chargent. '
+      + '<button type="button" class="btn ghost" id="sRetry">Réessayer</button></p>';
+    const b = $("#sRetry"); if (b) b.onclick = submit;
+    return;
+  }
   grid.innerHTML = p.map((x) => `<button type="button" class="prod" role="radio" aria-checked="false" data-id="${esc(x.id)}">
       <img src="${esc(x.photo || "/img/products/default.svg")}" alt="${esc(x.name)}" loading="lazy">
       <span class="pname">${esc(x.name)}</span><span class="pmeta">${esc([x.category, x.city].filter(Boolean).join(" · "))}</span></button>`).join("");

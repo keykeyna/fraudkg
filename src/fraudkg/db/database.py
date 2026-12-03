@@ -134,7 +134,8 @@ class Database:
         self.executemany(sql, data)
 
     def get_review(self, review_id: str) -> dict | None:
-        r = self.one("""SELECT r.*, p.name AS product_name, rv.name AS reviewer_name
+        r = self.one("""SELECT r.*, p.name AS product_name, p.photo AS product_photo,
+                        p.category AS product_category, p.city AS product_city, rv.name AS reviewer_name
                         FROM reviews r LEFT JOIN products p ON p.id = r.product_id
                         LEFT JOIN reviewers rv ON rv.id = r.reviewer_id
                         WHERE r.id = ?""", (review_id,))
@@ -170,7 +171,8 @@ class Database:
         rows = self.query(
             f"SELECT r.id, r.source, r.stars, r.text, r.score, r.gnn_score, r.baseline_score, "
             f"r.rules_score, r.status, r.admin_status, r.auto_status, r.motifs, r.created_at, "
-            f"r.label, r.split, p.name AS product_name, rv.name AS reviewer_name {base} "
+            f"r.label, r.split, p.name AS product_name, p.photo AS product_photo, "
+            f"rv.name AS reviewer_name {base} "
             f"ORDER BY COALESCE(r.score,0) DESC LIMIT ? OFFSET ?", params + [limit, int(offset)])
         for r in rows:
             r["motifs"] = json.loads(r["motifs"] or "[]")

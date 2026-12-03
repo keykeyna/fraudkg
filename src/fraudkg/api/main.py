@@ -171,8 +171,8 @@ def _catalog() -> list[dict]:
 
 
 def _resolve_product(pid: str) -> str | None:
-    """Accepte « DP1 » ou l'ancien identifiant « P1 »."""
-    for cand in (pid, "D" + pid):
+    """Accepte « DP1 », « D1 » ou l'ancien identifiant « P1 » (sans préfixe)."""
+    for cand in (pid, "DP" + pid, "D" + pid):
         if db.one("SELECT 1 AS ok FROM products WHERE id = ?", (cand,)):
             return cand
     return None
