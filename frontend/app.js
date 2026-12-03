@@ -210,6 +210,8 @@ async function onto() {
 async function submit() {
   const p = await api("/products");
   const grid = $("#sProdGrid");
+  $("#sProd").value = "";
+  if (!p.length) { grid.innerHTML = '<p class="muted">Aucun produit disponible pour le moment. Contactez l\'administrateur.</p>'; return; }
   grid.innerHTML = p.map((x) => `<button type="button" class="prod" role="radio" aria-checked="false" data-id="${esc(x.id)}">
       <img src="${esc(x.photo || "/img/products/default.svg")}" alt="${esc(x.name)}" loading="lazy">
       <span class="pname">${esc(x.name)}</span><span class="pmeta">${esc([x.category, x.city].filter(Boolean).join(" · "))}</span></button>`).join("");
@@ -237,7 +239,10 @@ $("#sGo").onclick = async () => {
       <p>Motifs détectés : ${r.explanation.motifs.map((m) => esc(m.label)).join(", ") || "aucun"}</p>
       <p class="muted">Votre avis est publié immédiatement ; le modèle l'a classé automatiquement.</p></div>`;
     $("#sText").value = "";
-  } catch (e) { $("#sErr").textContent = e.message; $("#sErr").hidden = false; }
+  } catch (e) {
+    $("#sErr").textContent = e.message; $("#sErr").hidden = false;
+    if (/Produit inconnu/.test(e.message)) submit().catch(() => {});   // recharge la liste des produits
+  }
 };
 async function mine() {
   const r = await api("/reviews/mine");

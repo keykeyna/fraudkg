@@ -159,17 +159,49 @@ def login(c: LoginCredentials, request: Request):
 
 
 # --------------------------------------------------------------------- avis
-@app.get("/api/products")
-def products(_: dict = Depends(current_user)):
-    return db.query("SELECT id, name, category, city, photo FROM products WHERE id IN "
+def _catalog() -> list[dict]:
+    """Produits proposables au dépôt d'avis (catalogue de démonstration + produits déjà notés par les utilisateurs)."""
+    rows = db.query("SELECT id, name, category, city, photo FROM products WHERE id IN "
                     "(SELECT DISTINCT product_id FROM reviews WHERE source IN ('demo','submitted')) "
                     "ORDER BY name")
+    for r in rows:      # photo absente en base (ancienne base) : on la déduit de l'identifiant DP1 -> P1.jpg
+        if not r.get("photo") and str(r["id"]).startswith("DP"):
+            r["photo"] = f"/img/products/{r['id'][1:]}.jpg"
+    return rows
+
+
+def _resolve_product(pid: str) -> str | None:
+    """Accepte « DP1 » ou l'ancien identifiant « P1 »."""
+    for cand in (pid, "D" + pid):
+        if db.one("SELECT 1 AS ok FROM products WHERE id = ?", (cand,)):
+            return cand
+    return None
+
+
+@app.on_event("startup")
+def _ensure_catalog() -> None:
+    """Auto-réparation : si la base n'a aucun produit de démonstration, on le recharge."""
+    try:
+        if not _catalog():
+            from ..services.pipeline import ingest_demo
+            ingest_demo(db)
+            db.init()
+            log.warning("Catalogue de produits vide : produits de démonstration rechargés.")
+    except Exception:   # ne jamais empêcher le démarrage
+        log.exception("Impossible de vérifier le catalogue de produits.")
+
+
+@app.get("/api/products")
+def products(_: dict = Depends(current_user)):
+    return _catalog()
 
 
 @app.post("/api/reviews", status_code=201)
 def submit_review(r: NewReview, user: dict = Depends(current_user)):
-    if not db.one("SELECT 1 AS ok FROM products WHERE id = ?", (r.product_id,)):
-        raise HTTPException(404, "Produit inconnu.")
+    pid = _resolve_product(r.product_id)
+    if not pid:
+        raise HTTPException(404, "Produit inconnu. Rechargez la page et choisissez un produit dans la liste.")
+    r.product_id = pid
     reviewer_id = f"A{user['uid']}"
     db.execute("INSERT OR IGNORE INTO reviewers(id, name, n_reviews) VALUES (?,?,0)",
                (reviewer_id, user["sub"]))
