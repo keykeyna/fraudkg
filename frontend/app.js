@@ -22,12 +22,29 @@ async function api(path, opt = {}) {
 }
 
 /* ---------- authentification ---------- */
-document.querySelectorAll("#authTabs button").forEach((b) => b.onclick = () => {
-  authMode = b.dataset.m; document.querySelectorAll("#authTabs button").forEach((x) => x.classList.toggle("active", x === b));
-  $("#authGo").textContent = authMode === "login" ? "Se connecter" : "Créer mon compte"; $("#authErr").hidden = true;
-});
+// Bascule Connexion / Créer un compte : adapte le bouton, l'autocomplete et
+// n'affiche la barre de robustesse qu'en mode création de compte.
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelectorAll("#authTabs button").forEach((x) => x.classList.toggle("active", x.dataset.m === mode));
+  $("#authGo").textContent = mode === "login" ? "Se connecter" : "Créer mon compte";
+  $("#authErr").hidden = true;
+  const strength = $("#strength");
+  if (strength) strength.hidden = mode !== "register";
+  const pw = $("#p");
+  if (pw) pw.setAttribute("autocomplete", mode === "register" ? "new-password" : "current-password");
+}
+document.querySelectorAll("#authTabs button").forEach((b) => b.onclick = () => setAuthMode(b.dataset.m));
 $("#authGo").onclick = async () => {
-  const body = JSON.stringify({username: $("#u").value.trim(), password: $("#p").value});
+  const u = $("#u").value.trim();
+  const p = $("#p").value;
+  // Garde-fou client : la politique serveur exige ≥ 8 caractères.
+  if (authMode === "register" && p.length < 8) {
+    $("#authErr").textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+    $("#authErr").hidden = false;
+    return;
+  }
+  const body = JSON.stringify({username: u, password: p});
   try {
     if (authMode === "register") { await api("/auth/register", {method: "POST", body}); }
     const r = await api("/auth/login", {method: "POST", body});
@@ -280,3 +297,106 @@ async function mine() {
 }
 
 if (TOKEN && ROLE) start();
+
+/* ---------- œil : afficher / cacher le mot de passe ---------- */
+(function () {
+  const btn = document.getElementById("eye");
+  const open = document.getElementById("eye-open");
+  const closed = document.getElementById("eye-closed");
+  const input = document.getElementById("p");
+  if (!btn || !input) return;
+  btn.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    if (open) open.style.display = show ? "none" : "block";
+    if (closed) closed.style.display = show ? "block" : "none";
+    btn.setAttribute("aria-label", show ? "Cacher le mot de passe" : "Afficher le mot de passe");
+  });
+})();
+
+/* ---------- barre de robustesse du mot de passe ---------- */
+/* Quatre niveaux : Faible / Moyen / Fort / Très fort.
+   Alignée sur la politique serveur (≥ 8 caractères, variété). */
+(function () {
+  const pw = document.getElementById("p");
+  const strength = document.getElementById("strength");
+  const lvl = document.getElementById("lvl");
+  if (!pw || !strength || !lvl) return;
+  const segs = strength.querySelectorAll(".seg");
+  const crit = {
+    len: document.getElementById("c-len"),
+    up: document.getElementById("c-up"),
+    low: document.getElementById("c-low"),
+    num: document.getElementById("c-num"),
+    sym: document.getElementById("c-sym"),
+    variety: document.getElementById("c-var")
+  };
+  const ORDER = ["faible", "moyen", "fort", "tres-fort"];
+  const LABELS = ["Faible", "Moyen", "Fort", "Très fort"];
+
+  const clearSegs = () => segs.forEach((s) => { s.className = "seg"; });
+  const resetCrit = () => Object.values(crit).forEach((c) => c && c.classList.remove("ok"));
+
+  function setLevel(level) {
+    clearSegs();
+    lvl.className = "lvl";
+    if (level <= 0) { lvl.textContent = "—"; return; }
+    const tone = ORDER[level - 1];
+    for (let i = 0; i < level; i++) {
+      const s = segs[i];
+      if (s) s.classList.add("on", "l-" + tone);
+    }
+    lvl.classList.add("c-" + tone);
+    lvl.textContent = LABELS[level - 1];
+  }
+
+  function score(v) {
+    const checks = {
+      len: v.length >= 8,
+      up: /[A-Z]/.test(v),
+      low: /[a-z]/.test(v),
+      num: /[0-9]/.test(v),
+      sym: /[^A-Za-z0-9]/.test(v),
+      variety: new Set(v).size >= 4
+    };
+    Object.keys(checks).forEach((k) => {
+      const c = k === "variety" ? crit.variety : crit[k];
+      if (c) c.classList.toggle("ok", checks[k] && v.length > 0);
+    });
+
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (v.length >= 12) s++;
+    if (checks.up && checks.low) s++;
+    if (checks.num) s++;
+    if (checks.sym) s++;
+
+    if (v.length === 0) return 0;
+    if (s <= 1) return 1;          // Faible
+    if (s <= 3) return 2;          // Moyen
+    if (s === 4) return 3;         // Fort
+    return 4;                      // Très fort
+  }
+
+  pw.addEventListener("input", () => {
+    const v = pw.value;
+    if (v.length === 0) {
+      clearSegs();
+      resetCrit();
+      lvl.className = "lvl";
+      lvl.textContent = "—";
+      return;
+    }
+    setLevel(score(v));
+  });
+})();
+
+/* ---------- horloge de la barre d'état (téléphone Android) ---------- */
+(function () {
+  const el = document.getElementById("clock");
+  if (!el) return;
+  const pad = (n) => String(n).padStart(2, "0");
+  const tick = () => { const d = new Date(); el.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  tick();
+  setInterval(tick, 10000);
+})();
