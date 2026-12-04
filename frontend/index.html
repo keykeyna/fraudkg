@@ -79,6 +79,10 @@
 
     <div class="tagline"><span class="pulse"></span> Détection des avis frauduleux en temps réel</div>
 
+    <!-- grille desktop : téléphone (gauche) + panel fraud des avis (droite) -->
+    <div class="login-grid">
+      <div class="phone-col">
+
     <!-- téléphone Android -->
     <div class="phone">
       <div class="screen">
@@ -162,7 +166,69 @@
       </div>
     </div>
 
-    <!-- infos sous le téléphone -->
+      </div><!-- /phone-col -->
+
+      <!-- panel : fraud des avis (visible sur desktop) -->
+      <div class="fraud-col">
+        <div class="fraud-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="panel-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <h3>Surveillance des avis en ligne</h3>
+                <p>Détection automatique des faux avis et notes achetées</p>
+              </div>
+            </div>
+            <span class="live"><span class="pulse"></span> En direct</span>
+          </div>
+
+          <div class="panel-stats">
+            <div class="ps"><b class="red">4</b><span>frauduleux signalés</span></div>
+            <div class="ps"><b class="green">2</b><span>avis vérifiés</span></div>
+            <div class="ps"><b>100%</b><span>mots de passe chiffrés</span></div>
+          </div>
+
+          <div class="panel-cards">
+            <div class="pcard fraud">
+              <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+              <div class="pc-top"><div class="rv-av">JD</div><div><div class="pc-who">Jean D.</div><div class="pc-when">il y a 2 h · ★★★★★</div></div></div>
+              <div class="pc-txt">« Produit exceptionnel, livraison immédiate, rien à redire ! »</div>
+              <span class="pc-badge fraud">Fraude détectée</span>
+            </div>
+
+            <div class="pcard fraud">
+              <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+              <div class="pc-top"><div class="rv-av alt1">SM</div><div><div class="pc-who">Sophie M.</div><div class="pc-when">il y a 5 h · ★★★★★</div></div></div>
+              <div class="pc-txt">« Acheté 3 fois, parfait à chaque fois. Meilleur achat de l'année !!! »</div>
+              <span class="pc-badge fraud">Avis suspect</span>
+            </div>
+
+            <div class="pcard ok">
+              <div class="pc-top"><div class="rv-av ok1">AL</div><div><div class="pc-who">Alice L.</div><div class="pc-when">il y a 1 j · ★★★</div></div></div>
+              <div class="pc-txt">« Correct mais livraison un peu lente. Qualité moyenne pour le prix. »</div>
+              <span class="pc-badge ok">Avis vérifié</span>
+            </div>
+
+            <div class="pcard fraud">
+              <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+              <div class="pc-top"><div class="rv-av alt2">PK</div><div><div class="pc-who">Paul K.</div><div class="pc-when">il y a 3 j · ★★★★★</div></div></div>
+              <div class="pc-txt">« Vendeur sérieux, je recommande à 100%. Top top top !!! »</div>
+              <span class="pc-badge fraud">Fraude détectée</span>
+            </div>
+          </div>
+
+          <div class="panel-legend">
+            <span><i class="dot red"></i> croix rouge = fraude détectée</span>
+            <span><i class="dot green"></i> badge vert = avis vérifié</span>
+          </div>
+        </div>
+      </div><!-- /fraud-col -->
+
+    </div><!-- /login-grid -->
+
+    <!-- infos sous le téléphone (mobile uniquement) -->
     <div class="login-foot">
       <div class="stat-mini"><b class="red">4</b><span>avis frauduleux signalés</span></div>
       <div class="stat-mini"><b class="green">2</b><span>avis vérifiés</span></div>
