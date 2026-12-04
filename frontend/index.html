@@ -2,25 +2,197 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#113E7A">
 <title>Détection de faux avis · YelpChi</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="login" class="center">
-  <div class="card login-card">
-    <p class="badge">fraudKG YelpChi</p>
-    <h1>Détection de faux avis</h1>
-    <div class="tabs" id="authTabs"><button class="active" data-m="login">Connexion</button><button data-m="register">Créer un compte</button></div>
-    <label>Identifiant<input id="u" autocomplete="username"></label>
-    <label>Mot de passe<input id="p" type="password" autocomplete="current-password"></label>
-    <div id="authErr" class="err" hidden></div>
-    <button class="btn" id="authGo">Se connecter</button>
+
+<!-- ============================================================ -->
+<!--  PAGE DE CONNEXION / CRÉATION DE COMPTE (style Android)      -->
+<!-- ============================================================ -->
+<div id="login" class="login-scene">
+
+  <!-- arrière-plan : fraud des avis (croix / cercles rouges) -->
+  <div class="fraud-bg" aria-hidden="true">
+    <div class="halo h1"></div>
+    <div class="halo h2"></div>
+
+    <div class="review r1">
+      <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+      <div class="rv-top"><div class="rv-av">JD</div><div><div class="rv-who">Jean D.</div><div class="rv-when">il y a 2 h</div></div></div>
+      <div class="rv-stars">★★★★★</div>
+      <div class="rv-txt">« Produit exceptionnel, livraison immédiate, rien à redire ! »</div>
+      <div class="rv-badge fraud"><span class="dot"></span>Fraude détectée</div>
+    </div>
+
+    <div class="review r2">
+      <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+      <div class="rv-top"><div class="rv-av alt1">SM</div><div><div class="rv-who">Sophie M.</div><div class="rv-when">il y a 5 h</div></div></div>
+      <div class="rv-stars">★★★★★</div>
+      <div class="rv-txt">« Acheté 3 fois, parfait à chaque fois. Meilleur achat de l'année !!! »</div>
+      <div class="rv-badge fraud"><span class="dot"></span>Avis suspect</div>
+    </div>
+
+    <div class="review r3">
+      <div class="rv-top"><div class="rv-av ok1">AL</div><div><div class="rv-who">Alice L.</div><div class="rv-when">il y a 1 j</div></div></div>
+      <div class="rv-stars">★★★<span class="dim">★★</span></div>
+      <div class="rv-txt">« Correct mais livraison un peu lente. Qualité moyenne pour le prix. »</div>
+      <div class="rv-badge ok"><span class="dot"></span>Avis vérifié</div>
+    </div>
+
+    <div class="review r4">
+      <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+      <div class="rv-top"><div class="rv-av alt2">PK</div><div><div class="rv-who">Paul K.</div><div class="rv-when">il y a 3 j</div></div></div>
+      <div class="rv-stars">★★★★★</div>
+      <div class="rv-txt">« Vendeur sérieux, je recommande à 100%. Top top top !!! »</div>
+      <div class="rv-badge fraud"><span class="dot"></span>Fraude détectée</div>
+    </div>
+
+    <div class="review r5">
+      <div class="rv-top"><div class="rv-av alt3">MN</div><div><div class="rv-who">Marc N.</div><div class="rv-when">il y a 4 j</div></div></div>
+      <div class="rv-stars">★★★★<span class="dim">★</span></div>
+      <div class="rv-txt">« Bon produit, conforme à la description. Quelques petits défauts. »</div>
+      <div class="rv-badge ok"><span class="dot"></span>Avis vérifié</div>
+    </div>
+
+    <div class="review r6">
+      <div class="flag-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+      <div class="rv-top"><div class="rv-av alt4">FT</div><div><div class="rv-who">Fatou T.</div><div class="rv-when">il y a 6 j</div></div></div>
+      <div class="rv-stars">★★★★★</div>
+      <div class="rv-txt">« Parfait ! Exactement comme décrit, je recommande !!! »</div>
+      <div class="rv-badge fraud"><span class="dot"></span>Fraude détectée</div>
+    </div>
+  </div>
+
+  <!-- scène centrale : marque + téléphone + infos -->
+  <div class="login-stage">
+
+    <div class="brand">
+      <div class="brand-logo">FK</div>
+      <div class="brand-text">
+        <h1>fraudKG · YelpChi</h1>
+        <p>Détection de faux avis</p>
+      </div>
+    </div>
+
+    <div class="tagline"><span class="pulse"></span> Détection des avis frauduleux en temps réel</div>
+
+    <!-- téléphone Android -->
+    <div class="phone">
+      <div class="screen">
+        <div class="punch"></div>
+
+        <!-- status bar -->
+        <div class="statusbar">
+          <span id="clock">09:24</span>
+          <div class="sb-right">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h2v-4H2v4zm4 0h2v-8H6v8zm4 0h2v-12h-2v12zm4 0h2V4h-2v16z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18.5 6 12c1.6-1.6 3.8-2.6 6-2.6s4.4 1 6 2.6l-6 6.5z" opacity=".95"/><path d="M12 5c3.3 0 6.5 1.3 8.8 3.6l-1.4 1.4C17.5 8 14.8 7 12 7s-5.5 1-7.4 3L3.2 8.6C5.5 6.3 8.7 5 12 5z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="8" width="17" height="9" rx="2"/><rect x="4" y="10" width="11" height="5" rx="1" fill="currentColor" stroke="none"/><rect x="20" y="11" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
+          </div>
+        </div>
+
+        <!-- app bar -->
+        <div class="appbar">
+          <div class="appbar-back" role="button" aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </div>
+          <div class="appbar-titles">
+            <h2>Bienvenue</h2>
+            <div class="appbar-sub">Connexion sécurisée à votre espace</div>
+          </div>
+        </div>
+
+        <!-- onglets Connexion / Créer un compte -->
+        <div class="tabs" id="authTabs">
+          <button type="button" class="active" data-m="login">Connexion</button>
+          <button type="button" data-m="register">Créer un compte</button>
+        </div>
+
+        <!-- formulaire -->
+        <div class="phone-form">
+          <div class="fld-group">
+            <label class="fld-lbl" for="u">Identifiant</label>
+            <input id="u" class="fld-in" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="votre identifiant">
+          </div>
+
+          <div class="fld-group">
+            <label class="fld-lbl" for="p">Mot de passe</label>
+            <div class="pw-wrap">
+              <input id="p" class="fld-in" type="password" autocomplete="current-password" placeholder="••••••••">
+              <button class="eye-btn" id="eye" type="button" aria-label="Afficher le mot de passe">
+                <svg id="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-2.7 3.6"/><path d="M6.6 6.6A18 18 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.3-.9"/><path d="m2 2 20 20"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+
+            <!-- barre de robustesse (visible en mode « Créer un compte ») -->
+            <div class="strength" id="strength" hidden>
+              <div class="bars">
+                <div class="seg" data-i="0"></div>
+                <div class="seg" data-i="1"></div>
+                <div class="seg" data-i="2"></div>
+                <div class="seg" data-i="3"></div>
+              </div>
+              <div class="strength-label">
+                <span>Robustesse du mot de passe</span>
+                <span class="lvl" id="lvl">—</span>
+              </div>
+              <div class="criteria">
+                <div class="crit" id="c-len"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>8 car. min.</div>
+                <div class="crit" id="c-up"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Majuscule</div>
+                <div class="crit" id="c-low"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Minuscule</div>
+                <div class="crit" id="c-num"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Chiffre</div>
+                <div class="crit" id="c-sym"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Symbole</div>
+                <div class="crit" id="c-var"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Variété</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="authErr" class="err" hidden></div>
+
+          <button class="btn btn-go" id="authGo" type="button">Se connecter</button>
+
+          <p class="legal">En continuant, vous acceptez nos <a href="#">Conditions</a> et notre <a href="#">Politique anti-fraude</a>.</p>
+        </div>
+
+        <div class="home-bar"></div>
+      </div>
+    </div>
+
+    <!-- infos sous le téléphone -->
+    <div class="login-foot">
+      <div class="stat-mini"><b class="red">4</b><span>avis frauduleux signalés</span></div>
+      <div class="stat-mini"><b class="green">2</b><span>avis vérifiés</span></div>
+      <div class="stat-mini"><b>100%</b><span>mots de passe chiffrés</span></div>
+    </div>
+
   </div>
 </div>
 
+<!-- ============================================================ -->
+<!--  APPLICATION (après connexion)                               -->
+<!-- ============================================================ -->
 <div id="app" hidden>
-  <header><b>Détection de faux avis · YelpChi</b><nav id="nav"></nav><span id="who"></span><button class="btn ghost" id="logout">Déconnexion</button></header>
+  <header class="app-header">
+    <div class="hdr-top">
+      <div class="hdr-brand">
+        <span class="hdr-logo" aria-hidden="true">FK</span>
+        <span class="hdr-title">Détection de faux avis<span class="hdr-sub"> · YelpChi</span></span>
+      </div>
+      <div class="hdr-right">
+        <span id="who" class="who-chip"></span>
+        <button class="btn ghost hdr-logout" id="logout" type="button" aria-label="Déconnexion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="logout-label">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+    <nav id="nav" class="hdr-nav" aria-label="Navigation principale"></nav>
+  </header>
+
   <main>
     <section id="v-dashboard" hidden></section>
     <section id="v-alerts" hidden>
